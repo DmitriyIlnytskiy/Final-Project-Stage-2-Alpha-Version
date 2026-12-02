@@ -1,17 +1,24 @@
 # Vehicle Fleet & Service Hub
 
-Full-stack vehicle service & workshop management platform built with **FastAPI**, **SQLAlchemy 2.0**, **PostgreSQL**, **JWT Authentication**, and a role-based **HTML/JS frontend**.
+## Team Members & Contributions
+- **Dmytro Ilnytskyi** — Database schema design (PostgreSQL & SQLAlchemy), FastAPI backend & RBAC/JWT authentication, frontend SPA (`templates/index.html`), presentation & architecture diagrams, and documentation.
 
-## Roles & Capabilities
-- **Client (`client`)**: Register vehicles (with VIN validation), submit work orders, track repair status and itemized total cost.
-- **Administrator (`admin`)**: View all work orders, assign mechanics (`In Progress`), manage service categories, catalog services, and parts inventory.
-- **Mechanic (`mechanic`)**: View assigned work orders, log performed services, deduct parts from warehouse stock (auto-updating order totals), and mark orders `Completed`.
+## Overview
+Vehicle Fleet & Service Hub is a full-stack web application built with **FastAPI**, **SQLAlchemy**, **PostgreSQL 17**, and a **HTML/CSS/JS SPA** for managing vehicle registrations, service work orders, mechanic assignments, spare parts inventory, and repair cost totals across **Client**, **Mechanic**, and **Administrator** roles.
 
-## Local Setup & Run Instructions
-1. **Create PostgreSQL Database:** Create a database named `vehicle_service_db` in PostgreSQL (and verify connection string in `database.py`).
-2. **Create Virtual Environment & Install Dependencies:**
-   ```bash
-   python -m venv .venv
-   # Windows PowerShell:
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
+## Local Setup (Clean Machine)
+
+### 1. Prerequisites
+- **Python 3.11+** (or Python 3.12+)
+- **PostgreSQL 17** running locally
+
+### 2. Clone & Create Virtual Environment
+```bash
+git clone <your-public-repo-url>
+cd <repository-folder>
+python -m venv .venv
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# macOS / Linux:
+source .venv/bin/activate
+pip install -r requirements.txt

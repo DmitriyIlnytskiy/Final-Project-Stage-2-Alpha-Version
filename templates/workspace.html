@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace — Vehicle Fleet &amp; Service Hub</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="workspace-page">
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/workspace" class="brand">
+                <div class="brand-mark">VF</div>
+                <span>Vehicle Fleet &amp; Service Hub</span>
+                <span class="pill">Workspace</span>
+            </a>
+            <div class="user-controls">
+                <span id="currentUserLabel">Not logged in</span>
+                <button type="button" class="secondary sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="status-bar" id="statusBox">Loading workspace...</div>
+
+        <div class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Visible Work Orders</div><div class="kpi-value" id="kpiOrders">0</div></div>
+            <div class="kpi"><div class="kpi-label">In Progress</div><div class="kpi-value" id="kpiInProgress">0</div></div>
+            <div class="kpi"><div class="kpi-label">Completed</div><div class="kpi-value" id="kpiCompleted">0</div></div>
+            <div class="kpi"><div class="kpi-label">Combined Order Value</div><div class="kpi-value" id="kpiRevenue">$0.00</div></div>
+        </div>
+
+        <div class="grid-3">
+            <div id="clientPanel" class="card hidden">
+                <h2>Client: Fleet &amp; Booking</h2>
+                <label for="vehVin">VIN</label>
+                <input type="text" id="vehVin" placeholder="e.g. W0L000051X2345678">
+                <label for="vehModel">Vehicle Model</label>
+                <input type="text" id="vehModel" placeholder="e.g. Daewoo Lanos 1.5">
+                <label for="vehYear">Model Year</label>
+                <input type="number" id="vehYear" placeholder="e.g. 2005">
+                <button type="button" onclick="createVehicle()">Add Vehicle</button>
+
+                <h3>Book Work Order</h3>
+                <label for="clientVehicleSelect">Select Vehicle</label>
+                <select id="clientVehicleSelect"></select>
+                <label for="orderNotes">Service Notes</label>
+                <input type="text" id="orderNotes" placeholder="e.g. Oil change &amp; brake inspection">
+                <button type="button" onclick="createOrder()">Submit Work Order</button>
+            </div>
+
+            <div id="mechanicPanel" class="card hidden">
+                <h2>Mechanic: Labor, Parts &amp; Status</h2>
+                <label for="mechOrderId">Assigned Work Order ID</label>
+                <input type="number" id="mechOrderId" placeholder="e.g. 1">
+
+                <label for="serviceSelect">Catalog Service</label>
+                <select id="serviceSelect"></select>
+                <button type="button" onclick="attachService()">Add Service to Order</button>
+
+                <label for="partSelect">Spare Part</label>
+                <select id="partSelect"></select>
+                <label for="partQty">Quantity</label>
+                <input type="number" id="partQty" value="1" min="1">
+                <button type="button" onclick="attachPart()">Deduct Part &amp; Add to Order</button>
+
+                <h3>Update Status</h3>
+                <label for="mechStatusSelect">New Status</label>
+                <select id="mechStatusSelect">
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <button type="button" class="secondary" onclick="updateOrderStatus()">Update Order Status</button>
+            </div>
+
+            <div id="adminPanel" class="card hidden">
+                <h2>Admin: Dispatch &amp; Catalog</h2>
+                <label for="adminOrderId">Work Order ID</label>
+                <input type="number" id="adminOrderId" placeholder="e.g. 1">
+                <label for="mechanicSelect">Assign Mechanic</label>
+                <select id="mechanicSelect"></select>
+                <button type="button" onclick="assignMechanic()">Assign Mechanic &amp; Start</button>
+
+                <h3>Add Inventory Part</h3>
+                <input type="text" id="newPartCode" placeholder="Part Code (e.g. BRK-PAD-02)">
+                <input type="text" id="newPartName" placeholder="Part Name (e.g. Front Brake Pads)">
+                <input type="number" step="0.01" id="newPartPrice" placeholder="Price ($)">
+                <input type="number" id="newPartStock" placeholder="Initial Stock Qty">
+                <button type="button" class="secondary" onclick="createPart()">Add Part</button>
+
+                <h3>Add Service</h3>
+                <input type="text" id="newSrvTitle" placeholder="Service Title">
+                <select id="newSrvCatId"></select>
+                <input type="number" step="0.01" id="newSrvPrice" placeholder="Base Price ($)">
+                <button type="button" class="secondary" onclick="createService()">Add Service</button>
+
+                <h3>Create Staff / Admin Account</h3>
+                <input type="text" id="staffName" placeholder="Staff Full Name">
+                <input type="email" id="staffEmail" placeholder="Staff Email">
+                <input type="password" id="staffPass" placeholder="Password (min 4 chars)">
+                <select id="staffRole">
+                    <option value="mechanic">Mechanic</option>
+                    <option value="admin">Administrator</option>
+                </select>
+                <button type="button" class="secondary" onclick="createStaffAccount()">Create Staff Account</button>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <h2 style="margin:0; border:none; padding:0;">Live Work Orders</h2>
+                <button type="button" class="secondary sm" onclick="refreshData()">Refresh Data</button>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Vehicle</th>
+                            <th>Client</th>
+                            <th>Mechanic</th>
+                            <th>Status</th>
+                            <th>Notes</th>
+                            <th>Total ($)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="adminCatalogSection" class="grid-2 hidden" style="margin-top: 1.25rem;">
+            <div class="card">
+                <h2>Manage Parts Inventory (Edit / Delete)</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Code</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="partsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Manage Service Catalog (Edit / Delete)</h2>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>ID</th><th>Title</th><th>Cat ID</th><th>Price</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="servicesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/common.js"></script>
+    <script src="/static/app.js"></script>
+    <script>
+        if (!localStorage.getItem("token")) {
+            window.location.href = "/";
+        } else {
+            initWorkspace();
+        }
+    </script>
+</body>
+</html>
